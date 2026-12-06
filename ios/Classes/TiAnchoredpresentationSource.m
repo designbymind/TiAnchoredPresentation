@@ -1,4 +1,8 @@
 #import "TiAnchoredpresentationSource.h"
+
+@protocol TiAnchoredPresentationSubviewProvider
+- (UIView *)anchoredPresentationSubviewForIdentifier:(NSString *)identifier;
+@end
 #import <TitaniumKit/TiApp.h>
 #import <TitaniumKit/TiUtils.h>
 #import <TitaniumKit/TiUIView.h>
@@ -60,10 +64,22 @@
 }
 + (instancetype)resolve:(TiViewProxy *)proxy excluding:(UIViewController *)excluded
 {
+  return [self resolve:proxy subview:nil excluding:excluded];
+}
++ (instancetype)resolve:(TiViewProxy *)proxy subview:(NSString *)identifier excluding:(UIViewController *)excluded
+{
   TiAnchoredpresentationSource *source = [self new];
   source.proxy = proxy;
   UIView *anchor = nil;
-  if ([proxy isUsingBarButtonItem]) {
+  if (identifier != nil) {
+    UIView<TiAnchoredPresentationSubviewProvider> *container = (id)[proxy view];
+    if (![container respondsToSelector:@selector(anchoredPresentationSubviewForIdentifier:)]) return nil;
+    anchor = [container anchoredPresentationSubviewForIdentifier:identifier];
+    if (![anchor isDescendantOfView:container] || anchor == container) return nil;
+    source.view = anchor;
+    source.subviewIdentifier = identifier;
+    source.kind = @"subview";
+  } else if ([proxy isUsingBarButtonItem]) {
     source.item = [proxy barButtonItem];
     anchor = source.item.customView;
     UIWindow *window = anchor.window ?: [[TiApp app] controller].view.window;

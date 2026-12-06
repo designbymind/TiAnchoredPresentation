@@ -8,8 +8,10 @@
 @property (nonatomic, strong) UIBarButtonItem *item;
 @property (nonatomic, strong) UIViewController *presenter;
 @property (nonatomic, copy) NSString *kind;
+@property (nonatomic, copy) NSString *subviewIdentifier;
 + (instancetype)resolve:(TiViewProxy *)proxy;
 + (instancetype)resolve:(TiViewProxy *)proxy excluding:(UIViewController *)excluded;
++ (instancetype)resolve:(TiViewProxy *)proxy subview:(NSString *)identifier excluding:(UIViewController *)excluded;
 - (UIView *)nativeSourceView;
 - (void)configure:(UIPopoverPresentationController *)popover rect:(NSDictionary *)rect;
 @end

@@ -293,7 +293,8 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
       __typeof__(self) strongSelf = weakSelf;
       UIViewController *current = weakController;
       if (strongSelf == nil || current == nil || strongSelf.presentation != current) return nil;
-      TiAnchoredpresentationSource *source = [TiAnchoredpresentationSource resolve:strongSelf.source.proxy excluding:current];
+      TiAnchoredpresentationSource *source = [TiAnchoredpresentationSource resolve:strongSelf.source.proxy
+          subview:strongSelf.source.subviewIdentifier excluding:current];
       return [source nativeSourceView];
     }];
   }
@@ -306,7 +307,11 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
   if (self.presentation != nil) return;
   id proxy = [options objectForKey:@"sourceView"] ?: [self valueForUndefinedKey:@"sourceView"];
   if (![proxy isKindOfClass:TiViewProxy.class]) [self fail:@"invalid_source" detail:@"show requires a visible Titanium sourceView"];
-  TiAnchoredpresentationSource *source = [TiAnchoredpresentationSource resolve:proxy];
+  id identifier = [options objectForKey:@"sourceSubview"];
+  if (identifier != nil && (![identifier isKindOfClass:NSString.class] || [identifier length] == 0)) {
+    [self fail:@"invalid_source_subview" detail:@"sourceSubview must name an exposed native subview of sourceView"];
+  }
+  TiAnchoredpresentationSource *source = [TiAnchoredpresentationSource resolve:proxy subview:identifier excluding:nil];
   if (source == nil) [self fail:@"source_not_visible" detail:@"Attach the source to a visible window/navigation bar/toolbar before show"];
   id rect = [options objectForKey:@"sourceRect"];
   if (rect != nil) {

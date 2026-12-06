@@ -2,7 +2,7 @@
 
 `ti.anchoredpresentation` presents native action sheets and custom-content popovers from Titanium views, buttons, navigation bar buttons, and toolbar items.
 
-Version **1.2.1**, with shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
+Version **1.2.2**, with shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
 
 ## Installation
 
@@ -10,11 +10,11 @@ Download the module ZIP from the [GitHub releases](https://github.com/designbymi
 
 ```xml
 <modules>
-  <module platform="iphone" version="1.2.1">ti.anchoredpresentation</module>
+  <module platform="iphone" version="1.2.2">ti.anchoredpresentation</module>
 </modules>
 ```
 
-When upgrading from an earlier version, install 1.2.1 and update the module version in your app. If replacing a development build that already uses 1.2.1, clean and rebuild the app so it links the new native binary.
+When upgrading from an earlier version, install 1.2.2 and update the module version in your app. If replacing a development build that already uses 1.2.2, clean and rebuild the app so it links the new native binary.
 
 Set your app's minimum iOS version to 26 or later with `<ios><min-ios-ver>26.0</min-ios-ver></ios>` in `tiapp.xml` (merge into the existing `<ios>` section). See [Classic example](../example/app.js) and [Alloy example](../example/alloy/).
 
@@ -114,6 +114,8 @@ bubble.show({ sourceView: avatar });
 ```
 
 `transition` accepts `'system'` (default) or `'zoom'`. Zoom is supported only for custom-content popovers, not action sheets. The option requests UIKit's `UIViewController.preferredTransition` with a source-view provider for ordinary views/buttons or a source-bar-button-item provider for toolbar/navigation items. It does not install a custom animator, SwiftUI host, content fade, or replacement glass background. Leave arrow directions at their default; zoom is independent of the arrow setting.
+
+For a module that exposes a named native subview, pass `sourceSubview` to `show()` alongside its containing `sourceView`. With Ti.TabBar 1.2.4+, use `popover.show({ sourceView: tabBar, sourceSubview: 'actionButton' })` to use the actual glass button for the popover and both zoom directions. The subview must be attached and visible.
 
 UIKit treats this as a preference and can select a different transition for the presentation context or accessibility settings. An ordinary avatar need not have the same glass appearance as a glass-styled control. Providers re-resolve the current visible source for presentation/dismissal and return nil if it is detached or hidden; UIKit handles its fallback. Keep sources attached for the best result. `dismissOnOutsideTap: false` also prevents the zoom gesture from beginning, while programmatic `hide()` remains available.
 

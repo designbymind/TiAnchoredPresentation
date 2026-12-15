@@ -105,6 +105,8 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
 
 @interface TiAnchoredpresentationPresentationProxy ()
 @property (nonatomic, strong) TiAnchoredpresentationDimmingView *dimmingOverlay;
+@property (nonatomic, strong) UIVisualEffectView *blurOverlay;
+@property (nonatomic, strong) UIBlurEffect *backdropEffect;
 @property (nonatomic, strong) UIViewController *presentation;
 @property (nonatomic, strong) TiAnchoredpresentationSource *source;
 @property (nonatomic, strong) TiViewProxy *content;
@@ -225,21 +227,32 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
   }
   return opacity;
 }
-- (void)animateDimmingForController:(UIViewController *)controller visible:(BOOL)visible
+- (void)animateBackdropForController:(UIViewController *)controller visible:(BOOL)visible
 {
-  if (self.presentation != controller || self.dimmingOverlay == nil) return;
+  if (self.presentation != controller) return;
   TiAnchoredpresentationDimmingView *overlay = self.dimmingOverlay;
+  UIVisualEffectView *blurOverlay = self.blurOverlay;
+  UIBlurEffect *effect = self.backdropEffect;
   CGFloat target = visible ? 1 : 0;
-  if (overlay.alpha == target) return;
+  UIVisualEffect *targetEffect = visible ? effect : nil;
+  if ((overlay == nil || overlay.alpha == target) &&
+      (blurOverlay == nil || (blurOverlay.effect != nil) == visible)) return;
+  void (^applyBackdrop)(void) = ^{
+    overlay.alpha = target;
+    blurOverlay.effect = targetEffect;
+  };
   id<UIViewControllerTransitionCoordinator> coordinator = controller.transitionCoordinator;
   BOOL joined = [coordinator animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> context) {
-    overlay.alpha = target;
+    applyBackdrop();
   } completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
     // UIKit reverses its animation on cancellation; restore the matching model
-    // value too. Capture this overlay, never a later presentation's overlay.
-    overlay.alpha = context.isCancelled ? 1 - target : target;
+    // values too. Capture these views, never a later presentation's backdrop.
+    if (context.isCancelled) {
+      overlay.alpha = 1 - target;
+      blurOverlay.effect = visible ? nil : effect;
+    }
   }];
-  if (!joined) overlay.alpha = target;
+  if (!joined) applyBackdrop();
 }
 - (NSArray *)validatedActions
 {
@@ -356,10 +369,10 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
     host.disableAutomaticScrollInsets = ![TiUtils boolValue:[self valueForUndefinedKey:@"autoAdjustScrollViewInsets"] def:NO];
     host.modalPresentationStyle = UIModalPresentationPopover;
     host.willAppear = ^(UIViewController *appearing) {
-      if (weakSelf.state == TiAnchoredpresentationStatePresenting) [weakSelf animateDimmingForController:appearing visible:YES];
+      if (weakSelf.state == TiAnchoredpresentationStatePresenting) [weakSelf animateBackdropForController:appearing visible:YES];
     };
     host.willDisappear = ^(UIViewController *disappearing) {
-      [weakSelf animateDimmingForController:disappearing visible:NO];
+      [weakSelf animateBackdropForController:disappearing visible:NO];
     };
     host.didDisappear = ^(UIViewController *disappeared) {
       [weakSelf observeDisappearanceOfController:disappeared];
@@ -419,8 +432,17 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
   }
   BOOL animated = [TiUtils boolValue:[options objectForKey:@"animated"] def:YES];
   @try {
+    UIWindow *window = source.presenter.view.window;
+    // Add the backdrop before UIKit inserts the presentation and its chrome.
+    if ([TiUtils boolValue:[self valueForUndefinedKey:@"blurBackground"] def:NO]) {
+      self.backdropEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
+      self.blurOverlay = [[UIVisualEffectView alloc] initWithEffect:animated ? nil : self.backdropEffect];
+      self.blurOverlay.frame = window.bounds;
+      self.blurOverlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+      self.blurOverlay.userInteractionEnabled = NO;
+      [window addSubview:self.blurOverlay];
+    }
     if (dimmingEnabled && dimmingOpacity > 0) {
-      UIWindow *window = source.presenter.view.window;
       self.dimmingOverlay = [[TiAnchoredpresentationDimmingView alloc] initWithWindow:window opacity:dimmingOpacity
           exclusions:excludesPassthrough ? dimmingExclusions : nil];
       self.dimmingOverlay.alpha = animated ? 0 : 1;
@@ -432,13 +454,13 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
       __typeof__(self) strongSelf = weakSelf;
       if (strongSelf == nil || strongSelf.presentation != controller ||
           strongSelf.state != TiAnchoredpresentationStatePresenting) return;
-      [strongSelf animateDimmingForController:controller visible:YES];
+      [strongSelf animateBackdropForController:controller visible:YES];
       strongSelf.state = TiAnchoredpresentationStatePresented;
       if (strongSelf.contentOpened) [strongSelf.content windowDidOpen];
       if ([strongSelf _hasListeners:@"show"]) [strongSelf fireEvent:@"show" withObject:@{@"sourceKind":source.kind}];
       if (strongSelf.pendingHide) [strongSelf dismissAnimated:strongSelf.pendingHideAnimated];
     }];
-    if (![self isPopover]) [self animateDimmingForController:controller visible:YES];
+    if (![self isPopover]) [self animateBackdropForController:controller visible:YES];
   } @catch (NSException *exception) {
     self.dismissReason = @"error";
     [self finishDismissalForController:controller];
@@ -483,7 +505,7 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
   if (self.presentation != controller || self.state != TiAnchoredpresentationStateDismissing) return;
   __weak __typeof__(self) weakSelf = self;
   if (controller.isBeingDismissed) {
-    [self animateDimmingForController:controller visible:NO];
+    [self animateBackdropForController:controller visible:NO];
     // Join UIKit's dismissal (e.g. an action selection) instead of issuing a
     // second dismiss request. Every completion is scoped to this controller.
     id<UIViewControllerTransitionCoordinator> coordinator = controller.transitionCoordinator;
@@ -507,7 +529,7 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
     [controller dismissViewControllerAnimated:animated completion:^{
       [weakSelf finishDismissalForController:controller];
     }];
-    [self animateDimmingForController:controller visible:NO];
+    [self animateBackdropForController:controller visible:NO];
   }
 }
 - (void)observeDisappearanceOfController:(UIViewController *)controller
@@ -547,6 +569,9 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
   NSString *reason = self.dismissReason ?: @"outside";
   [self.dimmingOverlay removeOverlay];
   self.dimmingOverlay = nil;
+  [self.blurOverlay removeFromSuperview];
+  self.blurOverlay = nil;
+  self.backdropEffect = nil;
   controller.popoverPresentationController.delegate = nil;
   if ([controller isKindOfClass:TiAnchoredpresentationContentController.class]) {
     ((TiAnchoredpresentationContentController *)controller).willAppear = nil;
@@ -623,14 +648,16 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
 }
 - (void)presentationControllerWillDismiss:(UIPresentationController *)controller
 {
-  [self animateDimmingForController:controller.presentedViewController visible:NO];
+  [self animateBackdropForController:controller.presentedViewController visible:NO];
 }
 - (void)presentationControllerDidDismiss:(UIPresentationController *)controller
 {
+  [self animateBackdropForController:controller.presentedViewController visible:NO];
   [self observeDisappearanceOfController:controller.presentedViewController];
 }
 - (void)popoverPresentationControllerDidDismissPopover:(UIPopoverPresentationController *)controller
 {
+  [self animateBackdropForController:controller.presentedViewController visible:NO];
   [self observeDisappearanceOfController:controller.presentedViewController];
 }
 @end

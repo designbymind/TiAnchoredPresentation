@@ -25,7 +25,7 @@ const larger = Ti.UI.createButton({ title: 'Resize popover', top: 10, height: 40
 const close = Ti.UI.createButton({ title: 'Close', top: 5, height: 40 });
 content.add(larger);
 content.add(close);
-const popover = Anchored.createPopover({ contentView: content, width: 300, height: 290, transition: 'zoom', backgroundColor: '#EAF2FF' });
+const popover = Anchored.createPopover({ contentView: content, width: 300, height: 290, transition: 'zoom', blurBackground: true, backgroundColor: '#EAF2FF' });
 let expanded = false;
 larger.addEventListener('click', () => {
     expanded = !expanded;

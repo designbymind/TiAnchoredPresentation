@@ -1,6 +1,6 @@
 const Anchored = require('ti.anchoredpresentation');
 const contentController = Alloy.createController('anchoredContent');
-const popover = Anchored.createPopover({ contentView: contentController.getView(), width: 300, height: 290, transition: 'zoom', backgroundColor: '#EAF2FF', dimmingEnabled: true, dimmingOpacity: 0.35, dimmingExcludesPassthroughViews: true });
+const popover = Anchored.createPopover({ contentView: contentController.getView(), width: 300, height: 290, transition: 'zoom', backgroundColor: '#EAF2FF', dimmingOpacity: 0.35, dimmingExcludesPassthroughViews: true });
 contentController.on('resize', e => popover.setContentSize({ width: e.width, height: e.height }));
 contentController.on('requestClose', () => popover.hide());
 const confirmation = Anchored.createActionSheet({
@@ -14,19 +14,26 @@ const clear = Ti.UI.createButton({ title: 'Clear' });
 const info = Ti.UI.createButton({ title: 'Info' });
 $.win.setRightNavButtons([clear, info]);
 clear.addEventListener('click', () => confirmation.show({ sourceView: clear }));
-info.addEventListener('click', () => popover.show({ sourceView: info }));
+info.addEventListener('click', () => showBlurredPopover(info));
 const toolbarButton = Ti.UI.createButton({ title: 'Toolbar popover' });
 $.win.add(Ti.UI.createToolbar({ bottom: 0, items: [toolbarButton] }));
-toolbarButton.addEventListener('click', () => popover.show({ sourceView: toolbarButton }));
+toolbarButton.addEventListener('click', () => showBlurredPopover(toolbarButton));
 function showAvatar() {
+    popover.blurBackground = false;
+    popover.dimmingEnabled = true;
     popover.passthroughViews = [$.avatar];
     popover.dimmingCutoutShapes = [{ view: $.avatar, shape: 'circle' }];
     popover.show({ sourceView: $.avatar });
 }
 function showButton() {
+    showBlurredPopover($.button);
+}
+function showBlurredPopover(sourceView) {
+    popover.blurBackground = true;
+    popover.dimmingEnabled = false;
     popover.passthroughViews = [];
     popover.dimmingCutoutShapes = [];
-    popover.show({ sourceView: $.button });
+    popover.show({ sourceView: sourceView });
 }
 function showCard() { confirmation.show({ sourceView: $.card }); }
 $.nav.addEventListener('close', () => {

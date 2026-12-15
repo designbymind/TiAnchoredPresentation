@@ -2,7 +2,7 @@
 
 `ti.anchoredpresentation` presents native action sheets and custom-content popovers from Titanium views, buttons, navigation bar buttons, and toolbar items.
 
-Version **1.2.2**, with shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
+Version **1.2.3**, with shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
 
 ## Installation
 
@@ -10,11 +10,11 @@ Download the module ZIP from the [GitHub releases](https://github.com/designbymi
 
 ```xml
 <modules>
-  <module platform="iphone" version="1.2.2">ti.anchoredpresentation</module>
+  <module platform="iphone" version="1.2.3">ti.anchoredpresentation</module>
 </modules>
 ```
 
-When upgrading from an earlier version, install 1.2.2 and update the module version in your app. If replacing a development build that already uses 1.2.2, clean and rebuild the app so it links the new native binary.
+When upgrading from an earlier version, install 1.2.3 and update the module version in your app. If replacing a development build that already uses 1.2.3, clean and rebuild the app so it links the new native binary.
 
 Set your app's minimum iOS version to 26 or later with `<ios><min-ios-ver>26.0</min-ios-ver></ios>` in `tiapp.xml` (merge into the existing `<ios>` section). See [Classic example](../example/app.js) and [Alloy example](../example/alloy/).
 
@@ -148,6 +148,12 @@ After the content host finishes its first appearance, it refreshes each native T
 The module uses UIKit's `contentInsetAdjustmentBehavior = .never`, without changing your contentInset or contentOffset. It applies the policy to scroll views added during layout, and restores their original policy after completed dismissal so reused content is not permanently modified. It does not remove explicit table headers/section padding, layout offsets, your own top inset, or UIKit's normal scrolling/bounds clamping.
 
 At the top, a 52-point top inset intentionally creates 52 points of space in the table's scrolling content. For a header overlay of height 52, position the TableView at top 0 and use that inset to clear the overlay. If the TableView is already positioned below the header, adding another 52-point inset reserves the header space again. See [manual-inset example](../example/manualInsets.js).
+
+## Optional background blur
+
+Set `blurBackground: true` on `createPopover()` or `createActionSheet()` to apply iOS system thin material behind the presentation. The native transition animates the blur in and out, and restores it if dismissal is canceled. The option defaults to false and is read on each `show()`.
+
+The blur covers the presenting app window and leaves UIKit in control of outside taps and pass-through touches. Dimming can be enabled independently. Dimming cutouts only affect the dimming layer.
 
 ## Optional screen dimming
 

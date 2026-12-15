@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Add optional thin-material blur for the presenting window. The blur clears alongside UIKit's popover or action-sheet dismissal animation.
+
 ## 1.2.1
 
 Changes since the previous public release, 1.1.0:

@@ -442,13 +442,16 @@ typedef NS_ENUM(NSUInteger, TiAnchoredpresentationState) {
       self.blurOverlay.userInteractionEnabled = NO;
       [window addSubview:self.blurOverlay];
     }
-    if (dimmingEnabled && dimmingOpacity > 0) {
-      self.dimmingOverlay = [[TiAnchoredpresentationDimmingView alloc] initWithWindow:window opacity:dimmingOpacity
-          exclusions:excludesPassthrough ? dimmingExclusions : nil];
+    BOOL blurCutouts = self.blurOverlay != nil && dimmingExclusions.count > 0;
+    if ((dimmingEnabled && dimmingOpacity > 0) || blurCutouts) {
+      self.dimmingOverlay = [[TiAnchoredpresentationDimmingView alloc] initWithWindow:window opacity:dimmingEnabled ? dimmingOpacity : 0
+          exclusions:(excludesPassthrough || blurCutouts) ? dimmingExclusions : nil];
+      self.dimmingOverlay.drawsDimmingCutouts = excludesPassthrough;
       self.dimmingOverlay.alpha = animated ? 0 : 1;
       // Insert before UIKit adds its presentation container, leaving all of its
       // chrome, touch handling and zoom rendering above the noninteractive layer.
       [window addSubview:self.dimmingOverlay];
+      if (blurCutouts) [self.dimmingOverlay maskBlurView:self.blurOverlay];
     }
     [source.presenter presentViewController:controller animated:animated completion:^{
       __typeof__(self) strongSelf = weakSelf;

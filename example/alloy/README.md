@@ -6,6 +6,6 @@ The popover requests `transition: 'zoom'`. Remove that property to compare UIKit
 
 The popover also sets `backgroundColor` for its native backdrop. The avatar example sets `passthroughViews: [$.avatar]`, allowing that avatar to receive taps while the popover is visible; the normal-button example clears the list. Both options are read at show time. See the main README for supported views and UIKit rendering behavior.
 
-The avatar example dims the screen and leaves the avatar bounds clear. The other popovers use `blurBackground: true`. Watch the blur clear as the popover closes.
+The avatar example blurs and dims the screen while leaving a clear circular cutout around the pass-through avatar. The other popovers use `blurBackground: true`. Watch the blur clear as the popover closes.
 
 Version 1.2.3 automatically detects rounded Titanium wrappers; the avatar example additionally demonstrates an explicit circle in `dimmingCutoutShapes`. Clear overrides when changing `passthroughViews`.

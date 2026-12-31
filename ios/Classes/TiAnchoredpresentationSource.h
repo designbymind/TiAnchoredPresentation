@@ -6,6 +6,7 @@
 @property (nonatomic, strong) TiViewProxy *proxy;
 @property (nonatomic, strong) UIView *view;
 @property (nonatomic, strong) UIBarButtonItem *item;
+@property (nonatomic, weak) UIView *bar;
 @property (nonatomic, strong) UIViewController *presenter;
 @property (nonatomic, copy) NSString *kind;
 @property (nonatomic, copy) NSString *subviewIdentifier;

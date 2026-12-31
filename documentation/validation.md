@@ -1,3 +1,16 @@
+# 1.3.3 background-blur cutouts
+
+The developer confirmed that blurred-background pass-through views work as intended before requesting publication. Blur now automatically excludes `passthroughViews`, using automatic shapes or the existing `dimmingCutoutShapes` overrides. Dimming exclusions remain independently controlled by `dimmingExcludesPassthroughViews`. UIKit still owns presentation, touch routing, and native system/zoom transitions.
+
+Validated with Xcode 27.2, Titanium SDK 13.4.1.GA, and iOS 27.2 Simulator:
+
+- Native compilation/package passed for iOS device arm64 and simulator arm64/x86_64, with minimum iOS 26.
+- The production backdrop geometry fixture passed all checks with zero failures, including rounded/overlapping blur masks, hidden/moved/detached targets, ancestor clipping, explicit circle/capsule/rounded-rectangle overrides, blur without dimming, full dimming independent of blur cutouts, bounds changes, and mask/display-link cleanup.
+- A native visual fixture confirmed sharp circle and capsule cutouts through a blurred and dimmed background.
+- Source, docs, and Classic/Alloy examples include the blur-cutout behavior and version 1.3.3 installation instructions.
+
+The release ZIP is rebuilt from the exact published source commit. Package identity, architectures, minimum deployment targets, archive contents, and the uploaded asset hash are checked separately. Full Titanium regression coverage, cancelled interactive dismissal, iPad, and accessibility variations are not established by the native geometry fixture. The developer's confirmation is separate from those simulator checks.
+
 # 1.2.1 rounded cutout shapes
 
 Automatic cutouts now follow the Titanium visual wrapper rather than relying only on the native touch target. The overlay uses public layer corner radii, masked corners, filled shape-layer masks, rounded ancestor clipping, and UIButton capsule configuration. Explicit `dimmingCutoutShapes` entries select circle, capsule, roundedRect, or auto without changing UIKit pass-through targets, presentation controllers, or system/zoom animations. Circle overrides are inscribed and centered; radii are validated and clamped. Shapes are converted through ordinary 2D layer transforms, compared by path geometry, and cleared separately to preserve overlapping holes. Complex alpha/image masks, continuous-corner curves, and 3D perspective are outside the exact-shape contract.

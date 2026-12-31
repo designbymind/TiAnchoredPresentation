@@ -7,3 +7,5 @@ Compile with the selected Xcode's simulator clang using ARC, an iOS 26 minimum, 
 Copy `dimmingLifecycle.js` to an isolated Classic app Resources/app.js with the 1.2.1 module installed app-locally. It exercises 40 shows/dismissals while varying dimming enabled/disabled, zero opacity, exclusions, native system/zoom transitions, early hides, and action sheets. The intentionally hidden avatar is not used as a pass-through view.
 
 The 1.2.1 geometry fixture also checks visual wrappers around inner controls, individual corners, CAShapeLayer masks, configured UIKit capsules, inscribed circles, explicit capsules/rounded rectangles, zero/clamped radii, and rounded ancestor clips. The lifecycle fixture cycles all four shape modes.
+
+The 1.3.3 fixture also checks the mask assigned directly to `UIVisualEffectView`: rounded/overlapping holes, automatic and explicit shapes, movement, hidden/detached targets, ancestor clipping, bounds changes, blur-only operation, dimming independent of blur exclusions, and mask cleanup. `example/dimming.js` includes blur-only and blur-plus-dimming modes for manual interaction and visual checks.

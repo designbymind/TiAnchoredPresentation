@@ -19,7 +19,7 @@ const toolbarButton = Ti.UI.createButton({ title: 'Toolbar popover' });
 $.win.add(Ti.UI.createToolbar({ bottom: 0, items: [toolbarButton] }));
 toolbarButton.addEventListener('click', () => showBlurredPopover(toolbarButton));
 function showAvatar() {
-    popover.blurBackground = false;
+    popover.blurBackground = true;
     popover.dimmingEnabled = true;
     popover.passthroughViews = [$.avatar];
     popover.dimmingCutoutShapes = [{ view: $.avatar, shape: 'circle' }];

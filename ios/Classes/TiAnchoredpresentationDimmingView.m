@@ -15,7 +15,14 @@
 @property (nonatomic, copy) NSArray<TiAnchoredpresentationDimmingExclusion *> *exclusions;
 @property (nonatomic, copy) NSArray<NSArray<UIBezierPath *> *> *cutouts;
 @property (nonatomic, strong) CADisplayLink *displayLink;
+@property (nonatomic, assign) CGRect previousSpotlightBounds;
+@property (nonatomic, assign) CFTimeInterval spotlightStart;
+@property (nonatomic, copy) void (^spotlightCompletion)(void);
+@property (nonatomic, readwrite) CGRect spotlightFrame;
+@property (nonatomic, weak) UIVisualEffectView *maskedBlurView;
+@property (nonatomic, assign) CGRect blurMaskBounds;
 - (void)updateCutouts;
+- (CGAffineTransform)transformFromBounds:(CGRect)source toBounds:(CGRect)destination;
 @end
 
 @implementation TiAnchoredpresentationDimmingTick
@@ -51,6 +58,8 @@
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     self.contentMode = UIViewContentModeRedraw;
     self.dimmingOpacity = opacity;
+    self.drawsDimmingCutouts = YES;
+    self.blurMaskBounds = CGRectNull;
     self.exclusions = exclusions ?: @[];
   }
   return self;
@@ -114,9 +123,9 @@
   }
   return [self roundedPathForLayer:layer radius:layer.cornerRadius];
 }
-- (UIBezierPath *)pathForExclusion:(TiAnchoredpresentationDimmingExclusion *)exclusion layer:(CALayer *)layer
+- (UIBezierPath *)explicitPathForExclusion:(TiAnchoredpresentationDimmingExclusion *)exclusion bounds:(CGRect)bounds
 {
-  CGRect bounds = layer.bounds;
+  bounds = CGRectInset(bounds, -exclusion.padding, -exclusion.padding);
   CGFloat shortest = MIN(bounds.size.width, bounds.size.height);
   if ([exclusion.shape isEqualToString:@"circle"]) {
     CGRect circle = CGRectMake(CGRectGetMidX(bounds)-shortest/2, CGRectGetMidY(bounds)-shortest/2, shortest, shortest);
@@ -128,14 +137,53 @@
   if ([exclusion.shape isEqualToString:@"roundedRect"]) {
     return [UIBezierPath bezierPathWithRoundedRect:bounds cornerRadius:MIN(exclusion.cornerRadius, shortest/2)];
   }
+  return nil;
+}
+- (UIBezierPath *)pathForExclusion:(TiAnchoredpresentationDimmingExclusion *)exclusion layer:(CALayer *)layer
+{
+  UIBezierPath *path = [self explicitPathForExclusion:exclusion bounds:layer.bounds];
+  if (path != nil) return path;
   // UIKit configurations can provide a capsule without setting layer.cornerRadius.
   if (layer.cornerRadius == 0 && layer.mask == nil && [exclusion.view isKindOfClass:UIButton.class]) {
     UIButton *button = (UIButton *)exclusion.view;
     if (button.configuration != nil && button.configuration.cornerStyle == UIButtonConfigurationCornerStyleCapsule) {
-      return [UIBezierPath bezierPathWithRoundedRect:bounds cornerRadius:shortest/2];
+      CGRect padded = CGRectInset(layer.bounds, -exclusion.padding, -exclusion.padding);
+      return [UIBezierPath bezierPathWithRoundedRect:padded cornerRadius:MIN(padded.size.width, padded.size.height)/2];
     }
   }
-  return [self automaticPathForLayer:layer];
+  path = [self automaticPathForLayer:layer];
+  if (exclusion.padding > 0 && !CGRectIsEmpty(path.bounds)) {
+    CGRect bounds = path.bounds;
+    [path applyTransform:[self transformFromBounds:bounds toBounds:CGRectInset(bounds, -exclusion.padding, -exclusion.padding)]];
+  }
+  return path;
+}
+- (CGAffineTransform)transformFromBounds:(CGRect)source toBounds:(CGRect)destination
+{
+  CGFloat x = destination.size.width / source.size.width;
+  CGFloat y = destination.size.height / source.size.height;
+  return CGAffineTransformMake(x, 0, 0, y, destination.origin.x - source.origin.x * x, destination.origin.y - source.origin.y * y);
+}
+- (void)moveSpotlightTo:(TiAnchoredpresentationDimmingExclusion *)exclusion completion:(void (^)(void))completion
+{
+  self.previousSpotlightBounds = self.cutouts.firstObject.firstObject.bounds;
+  self.spotlightStart = CGRectIsEmpty(self.previousSpotlightBounds) || UIAccessibilityIsReduceMotionEnabled() ? 0 : CACurrentMediaTime();
+  self.exclusions = @[exclusion];
+  self.spotlightCompletion = completion;
+  [self updateCutouts];
+}
+- (BOOL)hasVisibleCutout
+{
+  return [self.cutouts indexOfObjectPassingTest:^BOOL(NSArray<UIBezierPath *> *paths, NSUInteger index, BOOL *stop) {
+    return !CGRectIsEmpty([self visibleBoundsForPaths:paths]);
+  }] != NSNotFound;
+}
+- (CGRect)visibleBoundsForPaths:(NSArray<UIBezierPath *> *)paths
+{
+  if (paths.count == 0) return CGRectNull;
+  CGRect bounds = self.bounds;
+  for (UIBezierPath *path in paths) bounds = CGRectIntersection(bounds, path.bounds);
+  return bounds;
 }
 - (BOOL)cutoutsEqual:(NSArray<NSArray<UIBezierPath *> *> *)cutouts
 {
@@ -149,6 +197,49 @@
     }
   }
   return YES;
+}
+- (void)maskBlurView:(UIVisualEffectView *)blurView
+{
+  self.maskedBlurView.maskView = nil;
+  self.maskedBlurView = blurView;
+  self.blurMaskBounds = CGRectNull;
+  [self updateCutouts];
+}
+- (void)updateBlurMask
+{
+  UIVisualEffectView *blurView = self.maskedBlurView;
+  if (blurView == nil) return;
+  // Normalize each fill rule before intersecting ancestor clips. Subtract holes
+  // individually so overlaps remain transparent, matching drawRect's clear blend.
+  CGPathRef remaining = CGPathCreateWithRect(self.bounds, NULL);
+  for (NSArray<UIBezierPath *> *paths in self.cutouts) {
+    UIBezierPath *first = paths.firstObject;
+    CGPathRef hole = CGPathCreateCopyByNormalizing(first.CGPath, first.usesEvenOddFillRule);
+    for (NSUInteger index = 1; index < paths.count && hole != NULL; index++) {
+      UIBezierPath *clip = paths[index];
+      CGPathRef clipPath = CGPathCreateCopyByNormalizing(clip.CGPath, clip.usesEvenOddFillRule);
+      CGPathRef clipped = CGPathCreateCopyByIntersectingPath(hole, clipPath, false);
+      CGPathRelease(clipPath);
+      CGPathRelease(hole);
+      hole = clipped;
+    }
+    if (hole != NULL) {
+      CGPathRef next = CGPathCreateCopyBySubtractingPath(remaining, hole, false);
+      CGPathRelease(hole);
+      if (next != NULL) { CGPathRelease(remaining); remaining = next; }
+    }
+  }
+  UIView *mask = [[UIView alloc] initWithFrame:blurView.bounds];
+  CAShapeLayer *shape = [CAShapeLayer layer];
+  shape.frame = mask.bounds;
+  shape.fillColor = UIColor.whiteColor.CGColor;
+  shape.path = remaining;
+  CGPathRelease(remaining);
+  [mask.layer addSublayer:shape];
+  // UIVisualEffectView copies a mask onto its effect views. Reset the public
+  // maskView when geometry changes; masking its superview would break the effect.
+  blurView.maskView = mask;
+  self.blurMaskBounds = blurView.bounds;
 }
 - (void)updateCutouts
 {
@@ -166,8 +257,16 @@
     }
     if (!visible || CGRectIsEmpty(shapeView.bounds)) continue;
     CALayer *layer = shapeView.layer.presentationLayer ?: shapeView.layer;
-    UIBezierPath *path = [self pathForExclusion:exclusion layer:layer];
-    [path applyTransform:[self transformFromLayer:layer]];
+    UIBezierPath *path;
+    if (exclusion.barItem != nil) {
+      CGRect frame = [exclusion.barItem frameInView:self];
+      if (CGRectIsEmpty(frame) || CGRectIsInfinite(frame) || !CGRectIntersectsRect(frame, self.bounds)) continue;
+      path = [self explicitPathForExclusion:exclusion bounds:frame] ?: [UIBezierPath bezierPathWithRoundedRect:
+          CGRectInset(frame, -exclusion.padding, -exclusion.padding) cornerRadius:MIN(frame.size.width, frame.size.height)/2 + exclusion.padding];
+    } else {
+      path = [self pathForExclusion:exclusion layer:layer];
+      [path applyTransform:[self transformFromLayer:layer]];
+    }
     NSMutableArray *paths = [NSMutableArray arrayWithObject:path];
     for (UIView *ancestor = shapeView.superview; ancestor != nil; ancestor = ancestor.superview) {
       CALayer *clipLayer = ancestor.layer.presentationLayer ?: ancestor.layer;
@@ -179,9 +278,41 @@
     }
     [cutouts addObject:paths];
   }
-  if (![self cutoutsEqual:cutouts]) {
+  CGRect spotlightFrame = [self visibleBoundsForPaths:cutouts.firstObject];
+  BOOL spotlightMoved = !CGRectEqualToRect(self.spotlightFrame, spotlightFrame);
+  self.spotlightFrame = spotlightFrame;
+  if (self.spotlightStart != 0 && cutouts.count == 1) {
+    CGFloat progress = MIN(1, (CACurrentMediaTime() - self.spotlightStart) / 0.25);
+    UIBezierPath *path = [cutouts.firstObject firstObject];
+    if (progress >= 1 || CGRectIsEmpty(path.bounds)) {
+      self.spotlightStart = 0;
+    } else {
+      // Keep the dimmer in place and interpolate the hole in window coordinates.
+      // Apply the new target's ancestor clipping once the movement finishes.
+      CGFloat remaining = pow(1 - progress, 3);
+      CGRect target = path.bounds;
+      CGRect prior = self.previousSpotlightBounds;
+      CGRect current = CGRectMake(target.origin.x + (prior.origin.x - target.origin.x) * remaining,
+          target.origin.y + (prior.origin.y - target.origin.y) * remaining,
+          target.size.width + (prior.size.width - target.size.width) * remaining,
+          target.size.height + (prior.size.height - target.size.height) * remaining);
+      [path applyTransform:[self transformFromBounds:target toBounds:current]];
+      cutouts[0] = @[path];
+    }
+  }
+  BOOL geometryChanged = ![self cutoutsEqual:cutouts];
+  if (geometryChanged) {
     self.cutouts = cutouts;
     [self setNeedsDisplay];
+  }
+  if (geometryChanged || !CGRectEqualToRect(self.blurMaskBounds, self.maskedBlurView.bounds)) [self updateBlurMask];
+  if (spotlightMoved && self.cutoutDidUpdate != nil) self.cutoutDidUpdate();
+  if (self.spotlightCompletion != nil && (self.spotlightStart == 0 || CGRectIsEmpty(spotlightFrame))) {
+    void (^completion)(void) = self.spotlightCompletion;
+    self.spotlightCompletion = nil;
+    // Commit the settled cutout before UIKit begins drawing the next popover.
+    [self.layer displayIfNeeded];
+    dispatch_async(dispatch_get_main_queue(), completion);
   }
 }
 - (void)drawRect:(CGRect)rect
@@ -189,6 +320,7 @@
   CGContextRef context = UIGraphicsGetCurrentContext();
   CGContextSetFillColorWithColor(context, [UIColor colorWithWhite:0 alpha:self.dimmingOpacity].CGColor);
   CGContextFillRect(context, self.bounds);
+  if (!self.drawsDimmingCutouts) return;
   // Clear each hole separately so overlapping pass-through views remain clear.
   CGContextSetBlendMode(context, kCGBlendModeClear);
   for (NSArray<UIBezierPath *> *paths in self.cutouts) {
@@ -206,6 +338,10 @@
 }
 - (void)removeOverlay
 {
+  self.maskedBlurView.maskView = nil;
+  self.maskedBlurView = nil;
+  self.cutoutDidUpdate = nil;
+  self.spotlightCompletion = nil;
   [self.displayLink invalidate];
   self.displayLink = nil;
   [self removeFromSuperview];

@@ -85,6 +85,7 @@
     UIWindow *window = anchor.window ?: [[TiApp app] controller].view.window;
     UIView *bar = [self barContainingItem:source.item inView:window];
     if (bar == nil || bar.hidden || bar.alpha == 0) return nil;
+    source.bar = bar;
     anchor = bar;
     source.kind = @"barButtonItem";
   } else {

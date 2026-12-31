@@ -26,12 +26,13 @@ move.addEventListener('click', () => {
     overlapping.animate({ left: moved ? 246 : 210, duration: 400 });
 });
 close.addEventListener('click', () => bubble.hide());
-['No dimming', 'Dim everything', 'Auto cutouts', 'Explicit shapes'].forEach((title, index) => {
+['No backdrop', 'Dim everything', 'Auto cutouts', 'Explicit shapes', 'Blur cutouts', 'Blur + dim cutouts'].forEach((title, index) => {
     const button = Ti.UI.createButton({ title: title, top: 200 + index * 64, width: 260, height: 48 });
     button.addEventListener('click', () => {
-        bubble.dimmingEnabled = index > 0;
+        bubble.blurBackground = index >= 4;
+        bubble.dimmingEnabled = index > 0 && index !== 4;
         bubble.dimmingExcludesPassthroughViews = index >= 2;
-        bubble.dimmingCutoutShapes = index === 3 ? [
+        bubble.dimmingCutoutShapes = (index === 3 || index === 5) ? [
             { view: help, shape: 'capsule' },
             { view: avatar, shape: 'circle' },
             { view: overlapping, shape: 'roundedRect', cornerRadius: 12 }

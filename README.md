@@ -8,7 +8,7 @@
 
 `ti.anchoredpresentation` presents native action sheets and custom-content popovers from Titanium views, buttons, navigation bar buttons, and toolbar items.
 
-Version **1.2.3**, with shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
+Version **1.3.3** adds clear, shape-aware blur cutouts for pass-through views and includes opt-in spotlight tours. The module also ships shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
 
 ## Installation
 
@@ -16,13 +16,17 @@ Download the module ZIP from the [GitHub releases](https://github.com/designbymi
 
 ```xml
 <modules>
-  <module platform="iphone" version="1.2.3">ti.anchoredpresentation</module>
+  <module platform="iphone" version="1.3.3">ti.anchoredpresentation</module>
 </modules>
 ```
 
-When upgrading from an earlier version, install 1.2.3 and update the module version in your app. If replacing a development build that already uses 1.2.3, clean and rebuild the app so it links the new native binary.
+When upgrading from an earlier version, install 1.3.3 and update the module version in your app. If replacing a development build that already uses 1.3.3, clean and rebuild the app so it links the new native binary.
 
 Set your app's minimum iOS version to 26 or later with `<ios><min-ios-ver>26.0</min-ios-ver></ios>` in `tiapp.xml` (merge into the existing `<ios>` section). See [Classic example](example/app.js) and [Alloy example](example/alloy/).
+
+## Spotlight tours
+
+Use `createTour()` for a sequence of highlighted controls and native callouts with Next, Skip, and Finish. See the [tour API](documentation/index.md#spotlight-tours) and the [Classic tour example](example/tour.js).
 
 ## Action sheets
 
@@ -159,7 +163,9 @@ At the top, a 52-point top inset intentionally creates 52 points of space in the
 
 Set `blurBackground: true` on `createPopover()` or `createActionSheet()` to apply iOS system thin material behind the presentation. The native transition animates the blur in and out, and restores it if dismissal is canceled. The option defaults to false and is read on each `show()`.
 
-The blur covers the presenting app window and leaves UIKit in control of outside taps and pass-through touches. Dimming can be enabled independently. Dimming cutouts only affect the dimming layer.
+The blur covers the presenting app window and automatically leaves `passthroughViews` sharp and visible. Cutouts use the same automatic rounded-shape detection and optional `dimmingCutoutShapes` overrides as dimming, including ancestor clipping and moving views. Despite its name, `dimmingCutoutShapes` now supplies shapes for both backdrop layers. UIKit remains in control of outside taps and pass-through touches.
+
+Dimming is independent: `dimmingExcludesPassthroughViews` still controls whether those views are also undimmed. With blur alone, they remain sharp; with both effects and dimming exclusions enabled, they remain sharp and undimmed. With no pass-through views, blur covers the entire presenting window. These settings do not change the bubble’s own system glass material.
 
 ## Optional screen dimming
 
@@ -178,7 +184,7 @@ const bubble = Anchored.createPopover({
 });
 ```
 
-`dimmingOpacity` defaults to 0.35 and must be finite and between 0 and 1. `dimmingExcludesPassthroughViews` defaults to false: pass-through views remain tappable but are dimmed. Set it to true to leave their visible bounds clear as well. Opacity 0 adds no overlay. Options are read on every `show()`; change them while hidden.
+`dimmingOpacity` defaults to 0.35 and must be finite and between 0 and 1. `dimmingExcludesPassthroughViews` defaults to false: pass-through views remain tappable but are dimmed. Set it to true to leave their visible bounds clear as well. Opacity 0 disables dimming. Options are read on every `show()`; change them while hidden.
 
 The noninteractive black UIKit overlay covers the presenting app window, including navigation/toolbar areas, below UIKit's presentation. UIKit still owns the bubble, glass, arrows, native system/zoom animation, outside taps, and pass-through touches. The dimmer joins the native transition coordinator and restores its visible state after cancelled dismissal. No separate window, custom presentation animator, or private UIKit view lookup is used. System windows such as the keyboard and notifications are outside its scope.
 

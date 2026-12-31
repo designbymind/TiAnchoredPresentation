@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.3
+
+- Keep pass-through views sharp through the optional background blur using automatic rounded shapes or existing explicit cutout overrides. Cutouts track movement, clipping, visibility, and layout changes.
+- Preserve independent dimming exclusions and UIKit-managed touches, presentation, and dismissal animations.
+
+## 1.3.2
+
+- Animate the outgoing tour callout as the spotlight moves. The incoming callout still waits until the spotlight settles.
+
+## 1.3.1
+
+- Show each tour callout after its spotlight settles, keeping the dimmer visible between steps.
+
+## 1.3.0
+
+- Add opt-in spotlight tours with native callouts, animated cutouts, and per-step touch passthrough.
+
 ## 1.2.3
 
 - Add optional thin-material blur for the presenting window. The blur clears alongside UIKit's popover or action-sheet dismissal animation.

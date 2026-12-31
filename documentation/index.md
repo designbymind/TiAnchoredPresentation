@@ -2,7 +2,7 @@
 
 `ti.anchoredpresentation` presents native action sheets and custom-content popovers from Titanium views, buttons, navigation bar buttons, and toolbar items.
 
-Version **1.2.3**, with shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
+Version **1.3.3** adds clear, shape-aware blur cutouts for pass-through views and includes opt-in spotlight tours. The module also ships shape-aware optional screen dimming, pass-through touches, native popover background colors, support for visible anchors beneath undimmed sheets, optional manual scroll-inset control, native zoom, and an iOS 26+ deployment target. Requires Titanium SDK 13.4.1+ and Xcode 26+. UIKit controls the presentation animation, material, arrows, and dismissal. `isMorphingSupported()` returns true on every supported OS; it does not guarantee that every custom source has the same animation.
 
 ## Installation
 
@@ -10,11 +10,11 @@ Download the module ZIP from the [GitHub releases](https://github.com/designbymi
 
 ```xml
 <modules>
-  <module platform="iphone" version="1.2.3">ti.anchoredpresentation</module>
+  <module platform="iphone" version="1.3.3">ti.anchoredpresentation</module>
 </modules>
 ```
 
-When upgrading from an earlier version, install 1.2.3 and update the module version in your app. If replacing a development build that already uses 1.2.3, clean and rebuild the app so it links the new native binary.
+When upgrading from an earlier version, install 1.3.3 and update the module version in your app. If replacing a development build that already uses 1.3.3, clean and rebuild the app so it links the new native binary.
 
 Set your app's minimum iOS version to 26 or later with `<ios><min-ios-ver>26.0</min-ios-ver></ios>` in `tiapp.xml` (merge into the existing `<ios>` section). See [Classic example](../example/app.js) and [Alloy example](../example/alloy/).
 
@@ -153,7 +153,9 @@ At the top, a 52-point top inset intentionally creates 52 points of space in the
 
 Set `blurBackground: true` on `createPopover()` or `createActionSheet()` to apply iOS system thin material behind the presentation. The native transition animates the blur in and out, and restores it if dismissal is canceled. The option defaults to false and is read on each `show()`.
 
-The blur covers the presenting app window and leaves UIKit in control of outside taps and pass-through touches. Dimming can be enabled independently. Dimming cutouts only affect the dimming layer.
+The blur covers the presenting app window and automatically leaves `passthroughViews` sharp and visible. Cutouts use the same automatic rounded-shape detection and optional `dimmingCutoutShapes` overrides as dimming, including ancestor clipping and moving views. Despite its name, `dimmingCutoutShapes` now supplies shapes for both backdrop layers. UIKit remains in control of outside taps and pass-through touches.
+
+Dimming is independent: `dimmingExcludesPassthroughViews` still controls whether those views are also undimmed. With blur alone, they remain sharp; with both effects and dimming exclusions enabled, they remain sharp and undimmed. With no pass-through views, blur covers the entire presenting window. These settings do not change the bubble’s own system glass material.
 
 ## Optional screen dimming
 
@@ -172,7 +174,7 @@ const bubble = Anchored.createPopover({
 });
 ```
 
-`dimmingOpacity` defaults to 0.35 and must be finite and between 0 and 1. `dimmingExcludesPassthroughViews` defaults to false: pass-through views remain tappable but are dimmed. Set it to true to leave their visible bounds clear as well. Opacity 0 adds no overlay. Options are read on every `show()`; change them while hidden.
+`dimmingOpacity` defaults to 0.35 and must be finite and between 0 and 1. `dimmingExcludesPassthroughViews` defaults to false: pass-through views remain tappable but are dimmed. Set it to true to leave their visible bounds clear as well. Opacity 0 disables dimming. Options are read on every `show()`; change them while hidden.
 
 The noninteractive black UIKit overlay covers the presenting app window, including navigation/toolbar areas, below UIKit's presentation. UIKit still owns the bubble, glass, arrows, native system/zoom animation, outside taps, and pass-through touches. The dimmer joins the native transition coordinator and restores its visible state after cancelled dismissal. No separate window, custom presentation animator, or private UIKit view lookup is used. System windows such as the keyboard and notifications are outside its scope.
 
@@ -201,6 +203,29 @@ const bubble = Anchored.createPopover({
 Omit this array (or use `shape: 'auto'`) for automatic detection. A circle is the largest centered circle inside the view's untransformed bounds, rather than an oval filling nonsquare bounds. The view's 2D transform is then applied to the cutout. A capsule fills the bounds with a radius of half the shorter side. `roundedRect` requires a finite, nonnegative `cornerRadius` in points, clamped to half the shorter side. Overrides use the Titanium view's bounds, respect ancestor clipping, and affect only visual dimming; UIKit's pass-through hit areas remain unchanged. They take effect only when dimming and pass-through exclusions are enabled, and are read on each show. Invalid shapes, radii, duplicate overrides, and references outside `passthroughViews` throw before presentation.
 
 See the [Classic dimming example](../example/dimming.js) for automatic versus explicit shapes, overlapping cutouts, moving views, and reopening; the [Alloy example](../example/alloy/) demonstrates a circle override for an avatar. See [release history](https://github.com/designbymind/TiAnchoredPresentation/blob/main/CHANGELOG.md) for changes since the previous public version.
+
+## Spotlight tours
+
+```js
+const Anchored = require('ti.anchoredpresentation');
+const tour = Anchored.createTour({
+    dimmingOpacity: 0.7,
+    steps: [
+        { sourceView: searchField, title: 'Find a place', message: 'Search by name.', shape: 'capsule' },
+        { sourceView: saveButton, title: 'Save a place', allowsTargetInteraction: true }
+    ]
+});
+tour.addEventListener('step', e => Ti.API.info(`Step ${e.index + 1} of ${e.count}`));
+tour.addEventListener('dismiss', e => Ti.API.info(e.reason));
+tour.start(); // Call after the first target is visible.
+```
+
+- `steps` is a nonempty array. Each step has a Titanium `sourceView` and a nonempty `title`. Optional keys are `message`, `sourceSubview` (for a named native subview), `shape` (`auto`, `circle`, `capsule`, or `roundedRect`), `padding` (6 points per side by default), and `cornerRadius` (12 points by default for rounded rectangles).
+- `allowsTargetInteraction` defaults to false. Enable it to route taps to that step's ordinary view or custom bar-button view. Standard UIKit navigation and toolbar items support the visual spotlight. Outside taps keep the tour open. Tapping a pass-through target leaves the tour on the current step unless the app calls `next()`.
+- Top-level options include `dimmingOpacity` (0.7 by default, range 0–1) and optional `skipTitle`, `nextTitle`, and `finishTitle` strings. UIKit positions the callout above or below the source. The spotlight stays visible between steps. The outgoing callout animates away as the spotlight moves. The next callout opens after the spotlight settles and the outgoing callout has closed. Reduce Motion removes the animation and the pause.
+- Call `start()` after the first target has laid out in a visible window. Steps must share a presenting controller. An unavailable first target throws. If a later source is unavailable, the tour dismisses with `targetUnavailable`. Call `hide()` when closing the owning Titanium screen and release the tour and its listeners during controller cleanup.
+- `next()` advances or finishes from the final step. `skip()` and `hide()` dismiss with `skipped` and `programmatic`, respectively. An active tour ignores repeated `start()` calls.
+- `step` reports `{ index, count }` after each callout finishes opening. `dismiss` reports `{ index, reason }` after cleanup. Possible reasons are `finished`, `skipped`, `programmatic`, `targetUnavailable`, `presenterClosed`, and `presentationFailed`. Indices are zero-based. Call `start()` again to replay from the beginning.
 
 ## Shared API
 

@@ -1,0 +1,9 @@
+'#content': { backgroundColor: 'transparent_color' }
+'#scroll': { backgroundColor: 'transparent_color' }
+'#source': { color: 'anchoredAccent' }
+'#title': { color: 'anchoredText' }
+'#subtitle': { color: 'anchoredSecondary' }
+'#notificationTitle': { color: 'anchoredText' }
+'#reminder': { onTintColor: 'anchoredAccent' }
+'.contentButton': { color: 'anchoredAccent' }
+'#details': { color: 'anchoredSecondary' }

@@ -1,0 +1,19 @@
+<Alloy>
+	<View id="content" class="wh-screen">
+		<ScrollView id="scroll" class="wh-screen">
+			<View class="w-screen h-auto vertical">
+				<Label id="source" class="w-screen h-auto" text="CUSTOM ALLOY CONTENT" />
+				<Label id="title" class="w-screen h-auto" text="Plan a moment" />
+				<Label id="subtitle" class="w-screen h-auto" text="A native glass bubble, with your own views inside." />
+				<View id="notificationRow" class="w-screen">
+					<Label id="notificationTitle" text="Remind me" />
+					<Switch id="reminder" accessibilityLabel="Remind me" onChange="changeReminder" />
+				</View>
+				<Button id="save" class="contentButton w-screen" title="Save plan · 0" onClick="savePlan" />
+				<Button id="resize" class="contentButton w-screen" title="Show more details" onClick="toggleDetails" />
+				<Label id="details" class="w-screen" text="Custom content can grow while the presentation stays anchored. Drag the bubble to explore UIKit's interactive dismissal, or tap outside to close." />
+				<Button id="close" class="contentButton w-screen" title="Done" onClick="requestClose" />
+			</View>
+		</ScrollView>
+	</View>
+</Alloy>

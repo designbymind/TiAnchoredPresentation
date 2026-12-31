@@ -16,7 +16,7 @@ Download the module ZIP from the [GitHub releases](https://github.com/designbymi
 
 When upgrading from an earlier version, install 1.3.3 and update the module version in your app. If replacing a development build that already uses 1.3.3, clean and rebuild the app so it links the new native binary.
 
-Set your app's minimum iOS version to 26 or later with `<ios><min-ios-ver>26.0</min-ios-ver></ios>` in `tiapp.xml` (merge into the existing `<ios>` section). See [Classic example](../example/app.js) and [Alloy example](../example/alloy/).
+Set your app's minimum iOS version to 26 or later with `<ios><min-ios-ver>26.0</min-ios-ver></ios>` in `tiapp.xml` (merge into the existing `<ios>` section). See the [Classic example](../example/app.js), [compact Alloy example](../example/alloy/), and [full Alloy showcase](../example/alloy-showcase/).
 
 ## Action sheets
 
@@ -53,7 +53,7 @@ Custom content stays in a popover on compact-width iPhone layouts. The proxy for
 
 ## Popover background color
 
-Set `backgroundColor` on the presentation to request a native backdrop color, including the arrow when UIKit displays one:
+Set `backgroundColor` to color a **standard arrowed popover**, including its arrow. **Morphing Liquid Glass presentations retain their system appearance** and may ignore this request. This option is not a Liquid Glass tint or material selector:
 
 ```js
 const popover = Anchored.createPopover({
@@ -66,7 +66,9 @@ const popover = Anchored.createPopover({
 
 Titanium color strings and semantic color names are accepted. Omit the property or set it to `null` to use UIKit's default. The value is converted and applied on each `show()`; change it while hidden. Invalid colors throw `invalid_background_color` before presentation begins.
 
-In Alloy, a color already supplied by TSS can be reused with `backgroundColor: $.content.backgroundColor`. This colors the native popover backdrop rather than the screen dimming overlay, and does not overwrite backgrounds on your content views. Keep content backgrounds transparent, or give them the same color, for a consistent appearance. UIKit still controls the material, opacity, and final arrow/chrome rendering; this option does not add a custom background view or promise a flat opaque fill. Anchored action sheets can use the same backdrop option where UIKit presents them as popovers, but UIKit owns their action-row styling.
+In Alloy, a color already supplied by TSS can be reused with `backgroundColor: $.content.backgroundColor`. This colors the native popover backdrop rather than the screen dimming overlay, and does not overwrite backgrounds on your content views. Keep content backgrounds transparent, or give them the same color, for a consistent appearance. UIKit still controls the material, opacity, final chrome, and native shadow. In an iOS 27.2 simulator comparison, an ordinary-button standard arrowed popover displayed the requested color, while a navigation-bar morphing glass bubble kept its system appearance even when UIKit received a vivid red color. The distinction is the presentation style, not an instruction to force an arrow direction. Anchored action sheets can receive the same native request, but UIKit owns their glass and action-row styling; a visible color change is not guaranteed. No custom background view or private UIKit chrome modification is used.
+
+Try **Popover background** followed by **Test color popover** in the [Alloy showcase](../example/alloy-showcase/) to compare standard arrowed popovers with the morphing bar previews. The dedicated color test requests the system transition; its content remains transparent.
 
 ## Pass-through touches
 

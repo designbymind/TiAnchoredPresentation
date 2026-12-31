@@ -1,0 +1,102 @@
+{
+  "anchoredPopoverRose": {
+    "light": {
+      "color": "#F8E5F0",
+      "alpha": "100"
+    },
+    "dark": {
+      "color": "#382236",
+      "alpha": "100"
+    }
+  },
+  "anchoredBackground": {
+    "dark": {
+      "color": "#0C111B",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#F3F5FA",
+      "alpha": "100"
+    }
+  },
+  "anchoredSurface": {
+    "dark": {
+      "color": "#172131",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#FFFFFF",
+      "alpha": "100"
+    }
+  },
+  "anchoredText": {
+    "dark": {
+      "color": "#F3F6FF",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#14213D",
+      "alpha": "100"
+    }
+  },
+  "anchoredSecondary": {
+    "dark": {
+      "color": "#ACBBD0",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#5C6980",
+      "alpha": "100"
+    }
+  },
+  "anchoredAccent": {
+    "dark": {
+      "color": "#7DBBFF",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#0068E8",
+      "alpha": "100"
+    }
+  },
+  "anchoredHero": {
+    "dark": {
+      "color": "#1A2C45",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#E3ECFA",
+      "alpha": "100"
+    }
+  },
+  "anchoredPink": {
+    "dark": {
+      "color": "#ED98CC",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#D94F99",
+      "alpha": "100"
+    }
+  },
+  "anchoredOnAccent": {
+    "dark": {
+      "color": "#122035",
+      "alpha": "100"
+    },
+    "light": {
+      "color": "#FFFFFF",
+      "alpha": "100"
+    }
+  },
+  "transparent_color": {
+    "light": {
+      "color": "#000000",
+      "alpha": "0"
+    },
+    "dark": {
+      "color": "#000000",
+      "alpha": "0"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+'#screen': { extendSafeArea: false, extendEdges: [], includeOpaqueBars: false }
+'#scroll': { top: 0, bottom: 68, contentWidth: Ti.UI.FILL, contentHeight: Ti.UI.SIZE, scrollType: 'vertical' }
+'#body': { left: 22, right: 22, top: 20, bottom: 24 }
+'.eyebrow': { font: { fontSize: 12, fontWeight: 'semibold' } }
+'.heading': { top: 10, font: { fontSize: 30, fontWeight: 'bold' } }
+'.secondary': { font: { fontSize: 14 }, lineSpacing: 3 }
+'.introduction': { top: 12 }
+'.sectionHeading': { top: 24, font: { fontSize: 18, fontWeight: 'semibold' } }
+'.note': { top: 12 }
+'.finalNote': { bottom: 12 }
+'#scene': { top: 24, height: 212, borderRadius: 24, clipMode: Ti.UI.iOS.CLIP_MODE_DISABLED }
+'#orbOne': { left: 16, top: 20, width: 120, height: 120, borderRadius: 60, opacity: 0.16 }
+'#orbTwo': { right: 12, top: 6, width: 150, height: 150, borderRadius: 75, opacity: 0.12 }
+'#sceneEyebrow': { left: 20, top: 22, height: 16, font: { fontSize: 11, fontWeight: 'semibold' } }
+'#sceneTitle': { left: 20, top: 50, height: 32, font: { fontSize: 25, fontWeight: 'bold' } }
+'#sceneCaption': { left: 20, right: 20, top: 88, height: Ti.UI.SIZE, font: { fontSize: 13 } }
+'#floatingToolbar': { left: 12, right: 12, bottom: 16, height: 52, translucent: true, extendBackground: false }
+'#bottomToolbar': { left: 12, right: 12, bottom: 8, height: 52, translucent: true, extendBackground: false }
+'#passThroughRow': { top: 14, height: 60 }
+'#avatar': { left: 0, width: 56, height: 56, borderRadius: 28 }
+'#initials': { textAlign: 'center', font: { fontSize: 19, fontWeight: 'bold' } }
+'#favoriteButton': { left: 76, right: 0, height: 50, borderRadius: 25, font: { fontSize: 16, fontWeight: 'semibold' } }
+'.settingButton': { top: 12, height: 44, borderRadius: 12, font: { fontSize: 15, fontWeight: 'semibold' } }
+'.settingRow': { top: 10, height: 46 }
+'.settingTitle': { left: 0, right: 72, height: Ti.UI.SIZE, font: { fontSize: 15 } }
+'Switch': { right: 0 }
+'#status': { top: 20, font: { fontSize: 13, fontWeight: 'semibold' } }
+
+'#glassSource': { top: 14, height: 50 }

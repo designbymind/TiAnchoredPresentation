@@ -1,0 +1,11 @@
+'#scroll': { contentWidth: Ti.UI.FILL, contentHeight: Ti.UI.SIZE, scrollType: 'vertical', showVerticalScrollIndicator: false }
+'#source': { top: 18, left: 20, right: 20, font: { fontSize: 11, fontWeight: 'semibold' } }
+'#title': { top: 6, left: 20, right: 20, font: { fontSize: 23, fontWeight: 'bold' } }
+'#subtitle': { top: 6, left: 20, right: 20, font: { fontSize: 14 } }
+'#notificationRow': { top: 12, height: 38 }
+'#notificationTitle': { left: 20, right: 90, font: { fontSize: 16 } }
+'#reminder': { right: 20 }
+'.contentButton': { height: 42, font: { fontSize: 16, fontWeight: 'semibold' } }
+'#save': { top: 8 }
+'#details': { left: 20, right: 20, top: 0, height: 0, visible: false, font: { fontSize: 14 } }
+'#close': { bottom: 12 }

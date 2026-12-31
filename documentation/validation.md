@@ -1,3 +1,15 @@
+# Native background-color comparison
+
+On the iOS 27.2 simulator, a temporary copy of AlloyTestApp was instrumented to log the module input, resolved UIColor, and `UIPopoverPresentationController.backgroundColor` assignment. Named semantic colors resolved correctly, and UIKit received the expected value. The navigation-bar morphing Liquid Glass presentation retained its system material even when the supplied color was `#FF0000`. An ordinary-button system-transition popover displayed the red backdrop and arrow. The dedicated standard color preview then displayed the actual Rose semantic preset without a delayed reassignment. No replacement chrome, content background, or module source workaround was needed.
+
+The Alloy showcase documents this distinction. It preserves UIKit's native shadow and does not promise that setting an arrow flag changes morphing-glass appearance. These observations establish the exercised iOS 27.2 presentation paths, not every OS, source type, or action-sheet configuration.
+
+# Standalone Alloy showcase
+
+`example/alloy-showcase` adapts the AlloyTestApp component into a standalone app with a launcher, separate custom-content controller, navigation/toolbar anchors, system/zoom comparisons, standard-popover color tests, blur/dimming, pass-through shapes, and semantic light/dark colors. It supplies its own utility styles and starter icon and does not require AlloyTestApp or PurgeTSS. The compact Alloy example is retained.
+
+Alloy compilation, JavaScript syntax checks, XML parsing, single-root view checks, mirrored semantic-catalog checks, and a full iOS 27.2 simulator build passed with Titanium SDK 14.0.0.GA and Xcode 27.2. The standalone native build linked `ti.anchoredpresentation` 1.3.3. These are compile/build checks; the earlier color comparison exercised the actual AlloyTestApp component separately. Full standalone interaction, physical-device, iPad, and accessibility coverage remain separate checks.
+
 # 1.3.3 background-blur cutouts
 
 The developer confirmed that blurred-background pass-through views work as intended before requesting publication. Blur now automatically excludes `passthroughViews`, using automatic shapes or the existing `dimmingCutoutShapes` overrides. Dimming exclusions remain independently controlled by `dimmingExcludesPassthroughViews`. UIKit still owns presentation, touch routing, and native system/zoom transitions.

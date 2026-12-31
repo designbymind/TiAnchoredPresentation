@@ -1,0 +1,26 @@
+'#navigation': { backgroundColor: 'anchoredBackground' }
+'#screen': { backgroundColor: 'anchoredBackground', navTintColor: 'anchoredAccent', barColor: 'transparent_color' }
+'.eyebrow': { color: 'anchoredAccent' }
+'.heading': { color: 'anchoredText' }
+'.secondary': { color: 'anchoredSecondary' }
+'.sectionHeading': { color: 'anchoredText' }
+'#scene': { backgroundColor: 'anchoredHero' }
+'#orbOne': { backgroundColor: 'anchoredAccent' }
+'#orbTwo': { backgroundColor: 'anchoredPink' }
+'#sceneEyebrow': { color: 'anchoredSecondary' }
+'#sceneTitle': { color: 'anchoredText' }
+'#sceneCaption': { color: 'anchoredSecondary' }
+'Toolbar': { barColor: 'transparent_color', tintColor: 'anchoredAccent' }
+'#avatar': { backgroundColor: 'anchoredAccent' }
+'#initials': { color: 'anchoredOnAccent' }
+'#favoriteButton': { color: 'anchoredAccent', backgroundColor: 'anchoredSurface' }
+'.settingButton': { color: 'anchoredAccent', backgroundColor: 'anchoredSurface' }
+'.settingTitle': { color: 'anchoredText' }
+'Switch': { onTintColor: 'anchoredAccent' }
+'#status': { color: 'anchoredAccent' }
+
+'#glassSource': { tintColor: 'anchoredAccent' }
+
+'.popoverBackgroundSurface': { backgroundColor: 'anchoredSurface' }
+'.popoverBackgroundBlue': { backgroundColor: 'anchoredHero' }
+'.popoverBackgroundRose': { backgroundColor: 'anchoredPopoverRose' }

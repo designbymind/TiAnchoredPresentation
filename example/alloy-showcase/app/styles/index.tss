@@ -1,0 +1,4 @@
+'#body': { left: 24, right: 24, height: Ti.UI.SIZE, layout: 'vertical' }
+'#heading': { width: Ti.UI.FILL, height: Ti.UI.SIZE, font: { fontSize: 28, fontWeight: 'bold' } }
+'#description': { top: 16, width: Ti.UI.FILL, height: Ti.UI.SIZE, font: { fontSize: 16 } }
+'#openButton': { top: 24, width: Ti.UI.FILL, height: 50, borderRadius: 14 }

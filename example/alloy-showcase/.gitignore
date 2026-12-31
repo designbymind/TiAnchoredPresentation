@@ -1,0 +1,7 @@
+build/
+Resources/
+i18n/
+.ti/
+.DS_Store
+platform/
+plugins/

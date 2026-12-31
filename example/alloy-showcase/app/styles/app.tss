@@ -1,0 +1,5 @@
+// Utility classes used by the AlloyTestApp component; no PurgeTSS dependency.
+'.w-screen': { width: Ti.UI.FILL }
+'.h-auto': { height: Ti.UI.SIZE }
+'.wh-screen': { width: Ti.UI.FILL, height: Ti.UI.FILL }
+'.vertical': { layout: 'vertical' }

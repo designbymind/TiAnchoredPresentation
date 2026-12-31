@@ -1,0 +1,4 @@
+'#index': { backgroundColor: 'anchoredBackground' }
+'#heading': { color: 'anchoredText' }
+'#description': { color: 'anchoredSecondary' }
+'#openButton': { color: 'anchoredAccent', backgroundColor: 'anchoredSurface' }

@@ -1,0 +1,9 @@
+<Alloy>
+    <Window id="index" title="Ti.AnchoredPresentation">
+        <View id="body">
+            <Label id="heading" text="Liquid Glass showcase" />
+            <Label id="description" text="Explore native popovers, action sheets, navigation and toolbar anchors, blur, dimming, and shaped pass-through cutouts." />
+            <Button id="openButton" title="Open showcase" onClick="openShowcase" />
+        </View>
+    </Window>
+</Alloy>

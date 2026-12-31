@@ -1,0 +1,6 @@
+{
+  "backbone": "1.4.0",
+  "global": {
+    "theme": "default"
+  }
+}

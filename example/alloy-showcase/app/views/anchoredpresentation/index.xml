@@ -1,0 +1,74 @@
+<Alloy>
+	<NavigationWindow id="navigation" onClose="onClosed">
+		<Window id="screen" title="Anchored Glass">
+			<RightNavButtons>
+				<Button id="navPreview" title="Preview" accessibilityLabel="Navigation bar preview" onClick="showNavPreview" />
+				<Button id="navActions" title="Actions" accessibilityLabel="Navigation bar actions" onClick="showNavActions" />
+			</RightNavButtons>
+			<LeftNavButton><Button id="backButton" accessibilityLabel="Back to example" onClick="closeComponent" /></LeftNavButton>
+			<ScrollView id="scroll" class="w-screen" showVerticalScrollIndicator="true">
+				<View id="body" class="w-screen h-auto vertical">
+					<Label class="eyebrow w-screen h-auto" text="Ti.AnchoredPresentation" />
+					<Label class="heading w-screen h-auto" text="Liquid Glass,&#10;in motion." />
+					<Label class="secondary introduction w-screen h-auto" text="Start with the buttons in the navigation bar, then compare both native toolbars below. UIKit turns the source into a glass presentation." />
+					<View id="scene" class="w-screen">
+						<View id="orbOne" touchEnabled="false" />
+						<View id="orbTwo" touchEnabled="false" />
+						<Label id="sceneEyebrow" text="A FLOATING TOOLBAR" />
+						<Label id="sceneTitle" text="Weekend plans" />
+						<Label id="sceneCaption" text="Tap Preview or Actions in the bar." />
+						<Toolbar id="floatingToolbar">
+							<Items>
+								<Button id="floatingPreview" title="Preview" accessibilityLabel="Floating toolbar preview" onClick="showFloatingPreview" />
+								<Button systemButton="Ti.UI.iOS.SystemButton.FLEXIBLE_SPACE" />
+								<Button id="floatingActions" title="Actions" accessibilityLabel="Floating toolbar actions" onClick="showFloatingActions" />
+							</Items>
+						</Toolbar>
+					</View>
+					<Label class="sectionHeading w-screen h-auto" text="Keep these in reach" />
+					<View id="passThroughRow" class="w-screen">
+						<View id="avatar" accessibilityLabel="Avatar zoom preview" onClick="showAvatar">
+							<Label id="initials" class="wh-screen" text="JM" touchEnabled="false" />
+						</View>
+						<Button id="favoriteButton" title="Saved · 0" accessibilityLabel="Pass-through saved counter" onClick="addFavorite" />
+					</View>
+					<Label class="secondary note w-screen h-auto" text="The avatar opens a native zoom preview. Enable pass-through to keep these two views tappable while a bubble is open." />
+					<Label class="sectionHeading w-screen h-auto" text="Make a comparison" />
+					<Button id="glassSource" class="w-screen" accessibilityLabel="Standalone glass zoom preview" onClick="showGlassButton" />
+					<Button id="glassButton" class="settingButton w-screen" title="Standalone glass: Regular" onClick="cycleGlass" />
+					<Button id="backgroundButton" class="settingButton w-screen" title="Popover background: UIKit default" accessibilityLabel="Popover background color" onClick="cycleBackground" />
+					<Button id="colorPreview" class="settingButton w-screen" title="Test color popover" accessibilityLabel="Test standard popover background color" onClick="showColorPreview" />
+					<Label class="secondary note w-screen h-auto" text="Cycle a color, then tap Test color popover for a standard arrowed presentation. Morphing glass bubbles may ignore the requested backdrop color. This test uses the system transition regardless of the bar-preview zoom switch; UIKit keeps control of the arrow and shadow." />
+					<View class="settingRow w-screen">
+						<Label class="settingTitle" text="Use zoom for bar previews" />
+						<Switch id="zoomSwitch" accessibilityLabel="Use zoom for bar previews" onChange="changeZoom" />
+					</View>
+					<Label class="secondary note w-screen h-auto" text="Requests UIKit’s zoom transition for custom Preview bubbles from navigation and toolbar buttons. Off uses UIKit’s default. The avatar and glass button always request zoom; Actions is unaffected." />
+					<View class="settingRow w-screen">
+						<Label class="settingTitle" text="Blur the surroundings" />
+						<Switch id="blurSwitch" accessibilityLabel="Blur the surroundings" onChange="changeBlur" />
+					</View>
+					<View class="settingRow w-screen">
+						<Label class="settingTitle" text="Dim the surroundings" />
+						<Switch id="dimmingSwitch" accessibilityLabel="Dim the surroundings" onChange="changeDimming" />
+					</View>
+					<Label class="secondary note w-screen h-auto" text="Blur and dimming can be used separately or together for Preview and Actions. Blur uses system thin material behind the presentation. Pass-through views remain sharp, undimmed, and tappable with either effect enabled." />
+					<View class="settingRow w-screen">
+						<Label class="settingTitle" text="Pass-through views" />
+						<Switch id="passThroughSwitch" accessibilityLabel="Enable pass-through views" value="true" onChange="changePassthrough" />
+					</View>
+					<Button id="cutoutButton" class="settingButton w-screen" title="Cutouts: Automatic" onClick="cycleCutouts" />
+					<Label id="status" class="w-screen h-auto" text="Ready. Try Preview in the navigation bar." />
+					<Label class="secondary note finalNote w-screen h-auto" text="Standalone glass styles apply to the glass button above; bar items keep UIKit’s own appearance. Options apply to the next presentation. The bubble contains custom Alloy views: toggle a switch, save a plan, resize, or dismiss. UIKit chooses the material and exact morph for each source." />
+				</View>
+			</ScrollView>
+			<Toolbar id="bottomToolbar">
+				<Items>
+					<Button id="bottomPreview" title="Preview" accessibilityLabel="Bottom toolbar preview" onClick="showBottomPreview" />
+					<Button systemButton="Ti.UI.iOS.SystemButton.FLEXIBLE_SPACE" />
+					<Button id="bottomActions" title="Actions" accessibilityLabel="Bottom toolbar actions" onClick="showBottomActions" />
+				</Items>
+			</Toolbar>
+		</Window>
+	</NavigationWindow>
+</Alloy>
